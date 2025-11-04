@@ -20,7 +20,7 @@ router.post(
       .notEmpty()
       .withMessage('Transaction ID is required'),
   ],
-  async (req: AuthRequest, res) => {
+  async (req: AuthRequest, res: any) => {
     try {
       // Validate request
       const errors = validationResult(req);
@@ -74,7 +74,7 @@ router.post(
  * GET /api/transaction/health
  * Health check endpoint
  */
-router.get('/health', (req, res) => {
+router.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
