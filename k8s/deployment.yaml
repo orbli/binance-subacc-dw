@@ -1,0 +1,111 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: binance-subacc-app
+  namespace: default
+  labels:
+    app: binance-subacc
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: binance-subacc
+  template:
+    metadata:
+      labels:
+        app: binance-subacc
+    spec:
+      containers:
+      - name: app
+        image: ghcr.io/YOUR_GITHUB_USERNAME/binance-subacc-dw:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3000
+          name: http
+          protocol: TCP
+        env:
+        # Environment variables from ConfigMap
+        - name: PORT
+          valueFrom:
+            configMapKeyRef:
+              name: binance-subacc-config
+              key: PORT
+        - name: NODE_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: binance-subacc-config
+              key: NODE_ENV
+        - name: KEYCLOAK_URL
+          valueFrom:
+            configMapKeyRef:
+              name: binance-subacc-config
+              key: KEYCLOAK_URL
+        - name: KEYCLOAK_REALM
+          valueFrom:
+            configMapKeyRef:
+              name: binance-subacc-config
+              key: KEYCLOAK_REALM
+        - name: KEYCLOAK_CLIENT_ID
+          valueFrom:
+            configMapKeyRef:
+              name: binance-subacc-config
+              key: KEYCLOAK_CLIENT_ID
+        - name: CORS_ORIGIN
+          valueFrom:
+            configMapKeyRef:
+              name: binance-subacc-config
+              key: CORS_ORIGIN
+        # Environment variables from Secret
+        - name: BINANCE_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: binance-subacc-secrets
+              key: BINANCE_API_KEY
+        - name: BINANCE_API_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: binance-subacc-secrets
+              key: BINANCE_API_SECRET
+        - name: KEYCLOAK_CLIENT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: binance-subacc-secrets
+              key: KEYCLOAK_CLIENT_SECRET
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /api/transaction/health
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 3
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /api/transaction/health
+            port: 3000
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 1001
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: false
+          capabilities:
+            drop:
+            - ALL
+      securityContext:
+        fsGroup: 1001

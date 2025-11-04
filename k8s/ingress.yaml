@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: binance-subacc-ingress
+  namespace: default
+  annotations:
+    # Uncomment and adjust based on your ingress controller
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    # nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    # nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+spec:
+  ingressClassName: nginx  # Adjust based on your ingress controller
+  rules:
+  - host: binance-subacc.yourdomain.com  # REPLACE WITH YOUR ACTUAL DOMAIN
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: binance-subacc-service
+            port:
+              number: 80
+  # TLS configuration (uncomment after setting up cert-manager or providing your own certificate)
+  # tls:
+  # - hosts:
+  #   - binance-subacc.yourdomain.com
+  #   secretName: binance-subacc-tls

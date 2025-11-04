@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: binance-subacc-config
+  namespace: default
+data:
+  # Server Configuration
+  PORT: "3000"
+  NODE_ENV: "production"
+
+  # Keycloak Configuration
+  KEYCLOAK_URL: "https://keycloak-lab.orbb.li"
+  KEYCLOAK_REALM: "binance-transfers"
+  KEYCLOAK_CLIENT_ID: "binance-subacc-app"
+
+  # CORS Configuration - Update with your actual frontend domain
+  CORS_ORIGIN: "https://binance-subacc.yourdomain.com"
